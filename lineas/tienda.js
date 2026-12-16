@@ -30,7 +30,7 @@
   var OTRAS=[['sur','Zona sur'],['amba','CABA, oeste o norte'],['interior','Interior']];
   var CAJAS=[{max:3,dom:13000,suc:10000},{max:6,dom:21000,suc:18000},{max:15,dom:30000,suc:26000}];
   // ==========================================================================
-  var d=document,D=window.NEOIL_TIENDA||{},KEY='neoil-pedido-v2';
+  var d=document,D=window.NEOIL_TIENDA||{},KEY='neoil-pedido-v3';
   var st={items:{},ent:'envio',otra:'',modo:'dom',ret:'Quilmes',loc:'',nom:''};
   try{var g=JSON.parse(localStorage.getItem(KEY));if(g&&g.items){for(var k in st)if(typeof g[k]===typeof st[k])st[k]=g[k];}}catch(e){}
   Object.keys(st.items).forEach(function(id){var q=st.items[id];if(!op(id)||!(q>0)||q!==Math.floor(q))delete st.items[id];});
@@ -144,7 +144,8 @@
     if(!r.ret)L.push('','Mi dirección para confirmar el envío: ');
     return L.join('\n');
   }
-  function render(){
+  // soloVer: no guarda. Al recibir cambios de otra pestaña no hay que volver a guardar, si no se pisan sin parar.
+  function render(soloVer){
     var r=calc(),act=d.activeElement,sel=null;
     if(act&&back.contains(act)){if(act.name)sel='input[name="'+act.name+'"][value="'+act.value+'"]';else if(act.dataset.inc)sel='[data-inc="'+act.dataset.inc+'"]';else if(act.dataset.otra)sel='[data-otra="'+act.dataset.otra+'"]';else if(act.dataset.dec)sel='[data-dec="'+act.dataset.dec+'"]';}
     d.querySelectorAll('.buy[data-slug]').forEach(paintBuy);
@@ -153,7 +154,7 @@
     bar.hidden=!r.n;d.body.classList.toggle('hascart',!!r.n);
     bar.innerHTML='<span class="q">'+r.n+'</span><span class="bt">Ver mi pedido'+(r.pct?'<small>'+r.pct+' % de descuento aplicado</small>':'<small>Sumá '+(3-r.n)+' más y tenés 10 % menos</small>')+'</span><b>'+$(r.prod)+'</b>';
     E('cform').hidden=!r.n;E('cfoot').hidden=!r.n;
-    if(!r.n){E('cprom').innerHTML='';E('citems').innerHTML='<div class="empty"><p>Todavía no agregaste productos.</p><a class="action gold" href="cosmetica-automotor#productos" data-cart-close>Ver productos</a></div>';save();return;}
+    if(!r.n){E('cprom').innerHTML='';E('citems').innerHTML='<div class="empty"><p>Todavía no agregaste productos.</p><a class="action gold" href="cosmetica-automotor#productos" data-cart-close>Ver productos</a></div>';if(!soloVer)save();return;}
     E('cprom').innerHTML=promo(r);
     E('citems').innerHTML='<ul class="its">'+Object.keys(st.items).map(function(id){var x=op(id),q=st.items[id];return '<li><img src="'+(x.o.img||x.p.img)+'" alt=""><div><b>'+esc(x.p.n)+'</b><small>'+esc(x.o.t&&x.o.t!==x.o.p?x.o.t+' · '+x.o.p:x.o.p)+'</small>'+stepper(id,q)+'</div><span class="lp">'+$(q*x.o.$)+'<button type="button" data-del="'+id+'" aria-label="Quitar '+esc(nombre(x))+'">Quitar</button></span></li>';}).join('')+'</ul>';
     E('cent').innerHTML=radios('ent',[['envio','Me lo envían'],['retiro','Lo retiro yo','Gratis']],st.ent);
@@ -165,7 +166,7 @@
       (r.listo?'<a class="send" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(mensaje(r))+'">Enviar pedido por WhatsApp</a>':'<button type="button" class="send off" data-need>Decinos de dónde sos</button>')+
       '<p>No pagás nada acá. Te respondemos por WhatsApp para confirmar el envío y la forma de pago.</p>';
     if(sel){var f=back.querySelector(sel);if(f)f.focus({preventScroll:true});}
-    save();
+    if(!soloVer)save();
   }
   function open(){last=d.activeElement;back.hidden=false;d.documentElement.classList.add('noscroll');render();requestAnimationFrame(function(){back.classList.add('in');});back.querySelector('.x').focus();}
   function close(){if(back.hidden)return;back.classList.remove('in');d.documentElement.classList.remove('noscroll');setTimeout(function(){back.hidden=true;},250);if(last&&d.contains(last))last.focus();}
@@ -207,6 +208,6 @@
     if(e.key==='Tab'){var f=[].filter.call(back.querySelectorAll('button,a,input'),function(x){return x.offsetParent;}),a=f[0],z=f[f.length-1];
       if(e.shiftKey&&d.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&d.activeElement===z){e.preventDefault();a.focus();}}
   });
-  window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{st=JSON.parse(e.newValue);render();}catch(x){}}});
-  render();
+  window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{st=JSON.parse(e.newValue);render(true);}catch(x){}}});
+  render(true);
 })();
