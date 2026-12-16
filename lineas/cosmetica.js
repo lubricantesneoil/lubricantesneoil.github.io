@@ -16,7 +16,7 @@
   },4200);}
   // inclinación de las tarjetas con el mouse
   if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
-    d.querySelectorAll('.pcard').forEach(function(c){
+    d.querySelectorAll('.pcard:not(.shop)').forEach(function(c){
       c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
         c.style.setProperty('--ry',(x*7).toFixed(2)+'deg');c.style.setProperty('--rx',(-y*6).toFixed(2)+'deg');});
       c.addEventListener('pointerleave',function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry');});
