@@ -8,7 +8,7 @@
   var ZONAS={
     camino:{costo:0,gratis:1},
     sur:{costo:4000,gratis:3},
-    amba:{costo:6000,gratis:3},
+    amba:{costo:7000,gratis:3},
     interior:{interior:1},
     ver:{cotizar:1}
   };
