@@ -9,12 +9,12 @@
     {id:'sur',n:'Resto de zona sur',d:'Lanús, Banfield, Bernal, Burzaco, Varela, Berazategui, Avellaneda',costo:4000,gratis:3},
     {id:'amba',n:'Resto del conurbano y CABA',d:'Zona oeste, zona norte y Capital',costo:7000,gratis:6},
     {id:'interior',n:'Interior del país',d:'Por Correo Argentino',interior:1},
-    {id:'retiro',n:'Retiro en Adrogué',d:'Coordinamos día y hora',costo:0,gratis:1}
+    {id:'retiro',n:'Lo retiro yo',d:'Gratis en Quilmes o en Adrogué',costo:0,gratis:1}
   ];
   var CAJAS=[{max:3,dom:13000,suc:10000},{max:6,dom:21000,suc:18000},{max:15,dom:30000,suc:26000}];
   // ==========================================================================
   var d=document,D=window.NEOIL_TIENDA||{},KEY='neoil-pedido-v1';
-  var st={items:{},zona:'',modo:'dom',loc:'',nom:''};
+  var st={items:{},zona:'',modo:'dom',ret:'Quilmes',loc:'',nom:''};
   try{var g=JSON.parse(localStorage.getItem(KEY));if(g&&g.items){for(var k in st)if(typeof g[k]===typeof st[k])st[k]=g[k];}}catch(e){}
   Object.keys(st.items).forEach(function(id){var q=st.items[id];if(!op(id)||!(q>0)||q!==Math.floor(q))delete st.items[id];});
   function op(id){var a=id.split('|'),p=D[a[0]];return p&&p.ops[a[1]]?{p:p,o:p.ops[a[1]]}:null;}
@@ -82,6 +82,7 @@
       if(s&&e.cotizar)h='Por el tamaño del pedido, el envío te lo pasamos por WhatsApp.';
       return '<label class="z'+(s?' on':'')+'"><input type="radio" name="zona" value="'+z.id+'"'+(s?' checked':'')+'><span class="zt"><b>'+z.n+'</b><small>'+z.d+'</small></span><span class="zp'+(p==='Gratis'?' free':'')+'">'+p+'</span></label>'+
         (s&&z.interior&&!e.cotizar?'<div class="modo">'+[['dom','A tu domicilio'],['suc','Retirás en el correo']].map(function(m){return '<label class="'+(st.modo===m[0]?'on':'')+'"><input type="radio" name="modo" value="'+m[0]+'"'+(st.modo===m[0]?' checked':'')+'>'+m[1]+'<b>'+$(envio(z,r,m[0]).costo)+'</b></label>';}).join('')+'</div>':'')+
+        (s&&z.id==='retiro'?'<div class="modo">'+['Quilmes','Adrogué'].map(function(m){return '<label class="'+(st.ret===m?'on':'')+'"><input type="radio" name="ret" value="'+m+'"'+(st.ret===m?' checked':'')+'>En '+m+'</label>';}).join('')+'</div>':'')+
         (h?'<p class="zh">'+h+'</p>':'');
     }).join('');
   }
@@ -90,7 +91,7 @@
     Object.keys(st.items).forEach(function(id){var x=op(id),q=st.items[id];L.push('• '+q+' x '+nombre(x)+(x.o.p!==x.o.t?' ('+x.o.p+')':'')+': '+$(q*x.o.$));});
     L.push('','Subtotal ('+pl(r.n)+'): '+$(r.sub));
     if(r.pct)L.push('Descuento '+r.pct+' %: -'+$(r.desc),'Productos con descuento: '+$(r.prod));
-    L.push('','Zona: '+r.z.n+(st.loc.trim()?' ('+st.loc.trim()+')':''));
+    L.push('',(r.z.id==='retiro'?'Retiro en '+st.ret:'Zona: '+r.z.n)+(st.loc.trim()?' ('+st.loc.trim()+')':''));
     if(r.z.interior&&!r.env.cotizar)L.push('Entrega: '+(st.modo==='dom'?'a domicilio':'retiro en sucursal del correo'));
     if(r.z.id!=='retiro')L.push('Envío estimado: '+envTxt(r.env).toLowerCase());
     L.push('*TOTAL ESTIMADO: '+$(r.total)+(r.env.cotizar?' + envío':'')+'*');
@@ -111,7 +112,7 @@
     E('cprom').innerHTML=promo(r);
     E('citems').innerHTML='<ul class="its">'+Object.keys(st.items).map(function(id){var x=op(id),q=st.items[id];return '<li><img src="'+(x.o.img||x.p.img)+'" alt=""><div><b>'+esc(x.p.n)+'</b><small>'+esc(x.o.t&&x.o.t!==x.o.p?x.o.t+' · '+x.o.p:x.o.p)+'</small>'+stepper(id,q)+'</div><span class="lp">'+$(q*x.o.$)+'<button type="button" data-del="'+id+'" aria-label="Quitar '+esc(nombre(x))+'">Quitar</button></span></li>';}).join('')+'</ul>';
     E('czon').innerHTML=zonas(r);
-    E('csum').innerHTML='<dl><div><dt>Subtotal ('+pl(r.n)+')</dt><dd>'+$(r.sub)+'</dd></div>'+(r.pct?'<div class="ds"><dt>Descuento '+r.pct+' %</dt><dd>−'+$(r.desc)+'</dd></div>':'')+'<div><dt>'+(st.zona==='retiro'?'Retiro en Adrogué':'Envío estimado')+'</dt><dd>'+(r.env?envTxt(r.env):'Elegí tu zona')+'</dd></div></dl>';
+    E('csum').innerHTML='<dl><div><dt>Subtotal ('+pl(r.n)+')</dt><dd>'+$(r.sub)+'</dd></div>'+(r.pct?'<div class="ds"><dt>Descuento '+r.pct+' %</dt><dd>−'+$(r.desc)+'</dd></div>':'')+'<div><dt>'+(st.zona==='retiro'?'Retiro en '+st.ret:'Envío estimado')+'</dt><dd>'+(r.env?envTxt(r.env):'Elegí tu zona')+'</dd></div></dl>';
     E('cfoot').innerHTML='<div class="tot"><span>Total estimado</span><b>'+$(r.total)+(r.env&&r.env.cotizar?' <small>+ envío</small>':'')+'</b></div>'+
       (r.z?'<a class="send" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(mensaje(r))+'">Enviar pedido por WhatsApp</a>':'<button type="button" class="send off" data-need>Elegí tu zona para enviarlo</button>')+
       '<p>No pagás nada acá. Te respondemos por WhatsApp para confirmar el envío y la forma de pago.</p>';
@@ -139,7 +140,7 @@
       var bb=d.querySelector('.phero .buy'),o=bb&&bb.querySelectorAll('.opt')[Array.prototype.indexOf.call(t.parentNode.children,t)];if(o&&!o.classList.contains('on'))pick(bb,o.dataset.k);
     }
   });
-  back.addEventListener('change',function(e){if(e.target.name==='zona'){st.zona=e.target.value;render();}else if(e.target.name==='modo'){st.modo=e.target.value;render();}});
+  back.addEventListener('change',function(e){if(e.target.name==='zona'){st.zona=e.target.value;render();}else if(e.target.name==='modo'){st.modo=e.target.value;render();}else if(e.target.name==='ret'){st.ret=e.target.value;render();}});
   back.addEventListener('input',function(e){if(e.target.id==='cloc')st.loc=e.target.value;else if(e.target.id==='cnom')st.nom=e.target.value;else return;render();});
   d.addEventListener('keydown',function(e){
     if(back.hidden)return;
