@@ -46,6 +46,28 @@
 .ptext .buy{margin:0 0 18px;background:#fff;border:1px solid #e3d8c7;border-radius:16px;padding:16px 18px}
 .ptext .price b{font-size:2.1rem}
 .vig{color:#5d5646;font-size:.93rem;margin:20px 0 0;line-height:1.5}
+/* combos */
+.auto .sub{font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-.05em;line-height:1;margin:0 0 16px;color:#241c14}
+#combos{scroll-margin-top:90px}
+.combos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:40px}
+.combo{display:flex;flex-direction:column;min-width:0;background:#fff;border:2px solid #c9982c;border-radius:16px;overflow:hidden}
+.cimgs{display:flex;align-items:center;justify-content:center;height:190px;padding:12px;border-bottom:1px solid #ebe1d0}
+.cimgs img{flex:0 1 auto;min-width:0;height:100%;width:33%;object-fit:cover}
+.cimgs.n4 img{width:25%}
+.cimgs.n6{display:grid;grid-template:1fr 1fr/repeat(3,1fr);gap:4px;padding:8px}.cimgs.n6 img{width:100%;min-height:0;object-fit:contain}
+.cbody{display:flex;flex-direction:column;flex:1;padding:18px 20px 20px}
+.combo h4{font-size:1.5rem;letter-spacing:-.04em;line-height:1.1;margin:0 0 6px;color:#241c14}
+.combo p{margin:0;color:#4a5361;line-height:1.4}
+.combo ul{margin:12px 0 16px;padding-left:1.15em;line-height:1.55}
+.combo li::marker{color:#b88412}
+.combo .carom{margin:auto 0 8px;font-size:.9rem;font-weight:650;color:#241c14}
+.cprice{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.cprice span{display:flex;flex-direction:column;line-height:1.1}
+.cprice s{color:#5d5646;font-size:.95rem}
+.cprice b{font-size:2rem;letter-spacing:-.05em;color:#241c14}
+.cprice em{font-style:normal;font-weight:750;font-size:.92rem;color:#2c6b16;margin-bottom:5px}
+.combo .add{width:100%;min-height:50px}
+@media(max-width:980px){.combos{grid-template-columns:1fr}}
 /* mayoristas */
 .mayor{display:grid;grid-template-columns:1.4fr auto;gap:20px 40px;align-items:center;background:#17120a;color:#fff;border-radius:20px;padding:clamp(24px,4vw,44px);margin-top:clamp(36px,5vw,60px)}
 .mayor h2{font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.05em;line-height:1.04;margin:0 0 12px;color:#f3d26a}
@@ -129,7 +151,7 @@
  .promo{padding:18px;gap:12px}.promo div{flex-direction:column;gap:8px}
  .auto .pgrid{grid-template-columns:1fr;gap:16px}
  .pcard.shop .pbody{padding:15px 16px 17px}.pcard.shop h3{font-size:1.32rem}.pcard.shop .pbody p{font-size:.98rem}
- .opt{min-height:42px;font-size:.92rem}
+ .opt{min-height:42px;font-size:.89rem;padding:0 10px}.combo .opts{gap:5px}
  .cartbar{left:0;right:0;bottom:0;width:100%;transform:none;border-radius:18px 18px 0 0;padding:11px 18px calc(11px + env(safe-area-inset-bottom)) 12px}
  .wafloat{width:52px;height:52px}.wafloat .wa{width:29px;height:29px}
  .cart{width:100%}.cart>header,.cscroll,#cfoot{padding-left:16px;padding-right:16px}.cart>header{padding-block:8px}

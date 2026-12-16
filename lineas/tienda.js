@@ -183,6 +183,15 @@
     else if('need' in s){E('cloc').scrollIntoView({block:'center'});E('cloc').focus();}
     else if(s.loc){st.loc=E('cloc').value=s.loc;st.otra='';render();E('cloc').focus({preventScroll:true});}
     else if(s.otra){st.otra=s.otra;render();}
+    else if(s.aroma){
+      var c=t.closest('.combo');c.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t);});
+      c.querySelector('.cimgs img').src=D.shampoo.ops[s.aroma].img;
+    }
+    else if('addcombo' in s){
+      var cb=t.closest('.combo'),ar=cb.querySelector('.opt.on').dataset.aroma;
+      cb.dataset.combo.split('|').forEach(function(x){var a=x.split(':'),id=a[0]+'|'+(a[0]==='shampoo'?ar:a[1]);st.items[id]=Math.min((st.items[id]||0)+1,999);});
+      render();open();
+    }
     else if(t.classList.contains('opt')){
       var b=t.closest('.buy');pick(b,s.k);
       var v=d.querySelectorAll('.variant.pick')[Array.prototype.indexOf.call(t.parentNode.children,t)];if(v&&!v.classList.contains('on'))v.click();
