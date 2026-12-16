@@ -20,6 +20,12 @@
     ver:'La Plata|City Bell|Gonnet|Villa Elisa (La Plata)|Berisso|Ensenada|Guernica|Presidente Perón|San Vicente|Alejandro Korn|Cañuelas|Marcos Paz|General Rodríguez|Luján|Pilar|Del Viso|Derqui|Escobar|Garín|Ingeniero Maschwitz|Campana|Zárate|Brandsen',
     interior:'Catamarca|Chaco|Chubut|Córdoba|Corrientes|Entre Ríos|Formosa|Jujuy|La Pampa|La Rioja|Mendoza|Misiones|Neuquén|Río Negro|Salta|San Juan|San Luis|Santa Cruz|Santa Fe|Santiago del Estero|Tierra del Fuego|Tucumán|San Miguel de Tucumán|Mar del Plata|Bahía Blanca|Tandil|Olavarría|Azul|Necochea|Junín|Pergamino|San Nicolás de los Arroyos|Chivilcoy|Nueve de Julio|Pehuajó|Trenque Lauquen|Dolores|Pinamar|Villa Gesell|San Bernardo|Balcarce|Tres Arroyos|Rosario|Rafaela|Venado Tuerto|Reconquista|Santo Tomé|Villa María|Río Cuarto|Villa Carlos Paz|San Francisco (Córdoba)|Alta Gracia|Bell Ville|Paraná|Concordia|Gualeguaychú|Concepción del Uruguay|Victoria (Entre Ríos)|Resistencia|Posadas|Oberá|Eldorado|Puerto Iguazú|San Salvador de Jujuy|Orán|Tartagal|Yerba Buena|Villa Mercedes|Merlo (San Luis)|San Rafael|Godoy Cruz|Guaymallén|San Martín (Mendoza)|San Martín de los Andes|Bariloche|Viedma|Cipolletti|General Roca|Cutral Co|Trelew|Rawson|Puerto Madryn|Comodoro Rivadavia|Esquel|Río Gallegos|Caleta Olivia|El Calafate|Ushuaia|Río Grande|Santa Rosa|General Pico|Goya|Ituzaingó (Corrientes)|Bella Vista (Corrientes)|Caseros (Entre Ríos)|San Justo (Santa Fe)'
   };
+  // códigos postales: [desde, hasta, zona]. Vale el primero que coincide.
+  var POSTALES=[[1878,1879,'camino'],[1846,1846,'camino'],
+    [1619,1620,'ver'],[1622,1635,'ver'],[1669,1669,'ver'],[1727,1739,'ver'],[1748,1751,'ver'],[2800,2800,'ver'],[2804,2804,'ver'],[6700,6700,'ver'],
+    [1000,1499,'amba'],[1602,1799,'amba'],
+    [1802,1812,'sur'],[1822,1857,'sur'],[1867,1893,'sur'],
+    [1500,1999,'ver'],[2000,9431,'interior']];
   // si escriben algo que no está en la lista
   var OTRAS=[['sur','Zona sur'],['amba','CABA, oeste o norte'],['interior','Interior']];
   var CAJAS=[{max:3,dom:13000,suc:10000},{max:6,dom:21000,suc:18000},{max:15,dom:30000,suc:26000}];
@@ -37,12 +43,17 @@
 
   function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
   var LISTA=[];Object.keys(LUGARES).forEach(function(z){LUGARES[z].split('|').forEach(function(n){LISTA.push({n:n,z:z,f:norm(n),c:norm(n.replace(/\(.*\)/,''))});});});
+  // acepta 1828, B1828 o B1828ABC, también con "CP" adelante
+  function postal(q){var m=/^(?:cp )?[a-z]?(\d{4})(?:[a-z]{3})?$/.exec(q);return m?+m[1]:0;}
   // busca la localidad escrita; si hay dos con el mismo nombre espera a que elija
   function lugar(t){
     var q=norm(t);if(!q)return null;
+    var cp=postal(q);if(cp){var p=POSTALES.filter(function(x){return cp>=x[0]&&cp<=x[1];})[0];return p?{n:'CP '+cp,z:p[2]}:null;}
     var e=LISTA.filter(function(l){return l.f===q;});if(e.length)return e[0];
     e=LISTA.filter(function(l){return l.c===q;});return e.length===1?e[0]:null;
   }
+  // falso mientras hay muy poco escrito o un código postal a medio escribir
+  function escrito(t){return t.length>2&&!/^(cp *)?[a-z]?\d{0,3}$/i.test(t);}
   function sugeridos(t){
     var q=norm(t);if(q.length<2)return[];
     var a=LISTA.filter(function(l){return l.f.indexOf(q)===0;}),b=LISTA.filter(function(l){return l.f.indexOf(' '+q)>0;});
@@ -55,8 +66,8 @@
     var t=DESC.filter(function(t){return r.n>=t.min;})[0];
     r.pct=t?t.pct:0;r.desc=r.sub*r.pct/100;r.prod=r.sub-r.desc;
     r.ret=st.ent==='retiro';r.loc=st.loc.trim();r.lug=lugar(r.loc);
-    r.zid=r.lug?r.lug.z:r.loc.length>2?st.otra:'';r.z=ZONAS[r.zid];
-    r.env=r.ret?{costo:0}:envio(r.z,r,st.modo);r.listo=r.ret||r.loc.length>2;
+    r.zid=r.lug?r.lug.z:escrito(r.loc)?st.otra:'';r.z=ZONAS[r.zid];
+    r.env=r.ret?{costo:0}:envio(r.z,r,st.modo);r.listo=r.ret||escrito(r.loc);
     r.total=r.prod+(r.env&&r.env.costo||0);
     return r;
   }
@@ -85,7 +96,7 @@
 
   // ----- carrito -----
   var back=d.createElement('div');back.className='cback';back.hidden=true;
-  back.innerHTML='<aside class="cart" role="dialog" aria-modal="true" aria-labelledby="ctit"><header><h2 id="ctit">Mi pedido</h2><button type="button" class="x" data-cart-close aria-label="Cerrar">×</button></header><div class="cscroll"><div id="cprom"></div><div id="citems"></div><div id="cform"><h3>¿Cómo lo querés recibir?</h3><div id="cent"></div><div id="cdir"><label class="f">¿De dónde sos?<input id="cloc" autocomplete="off" maxlength="80" placeholder="Escribí tu localidad o barrio"></label><div id="csug"></div></div><div id="czon" aria-live="polite"></div><label class="f">Tu nombre <span>(opcional)</span><input id="cnom" autocomplete="name" maxlength="80"></label><div id="csum"></div></div></div><footer id="cfoot"></footer></aside>';
+  back.innerHTML='<aside class="cart" role="dialog" aria-modal="true" aria-labelledby="ctit"><header><h2 id="ctit">Mi pedido</h2><button type="button" class="x" data-cart-close aria-label="Cerrar">×</button></header><div class="cscroll"><div id="cprom"></div><div id="citems"></div><div id="cform"><h3>¿Cómo lo querés recibir?</h3><div id="cent"></div><div id="cdir"><label class="f">¿De dónde sos? <span>Localidad o código postal</span><input id="cloc" autocomplete="off" maxlength="80" placeholder="Ej.: Banfield o 1828"></label><div id="csug"></div></div><div id="czon" aria-live="polite"></div><label class="f">Tu nombre <span>(opcional)</span><input id="cnom" autocomplete="name" maxlength="80"></label><div id="csum"></div></div></div><footer id="cfoot"></footer></aside>';
   var bar=d.createElement('button');bar.type='button';bar.className='cartbar';bar.setAttribute('data-cart-open','');bar.hidden=true;
   d.body.appendChild(bar);d.body.appendChild(back);
   var E=function(i){return d.getElementById(i);},last=null;
@@ -102,7 +113,7 @@
   function radios(name,ops,val){return '<div class="modo">'+ops.map(function(m){return '<label class="'+(val===m[0]?'on':'')+'"><input type="radio" name="'+name+'" value="'+m[0]+'"'+(val===m[0]?' checked':'')+'><span>'+m[1]+(m[2]?'<b>'+m[2]+'</b>':'')+'</span></label>';}).join('')+'</div>';}
   function zona(r){
     if(r.ret)return radios('ret',[['Quilmes','En Quilmes'],['Adrogué','En Adrogué']],st.ret);
-    if(r.loc.length<3)return '';
+    if(!escrito(r.loc))return '';
     var h='',o='',e=r.env;
     if(!r.lug){
       if(sugeridos(r.loc).length&&!r.zid)return '';
