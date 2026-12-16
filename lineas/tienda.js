@@ -36,7 +36,7 @@
   // devuelve {costo} o {cotizar:true}; null si no hay zona
   function envio(z,r,modo){
     if(!z)return null;
-    if(z.id==='retiro')return{costo:0};
+    if(z.costo===0)return{costo:0}; // retiro y zona en el camino: siempre gratis
     if(r.n>MAYORISTA)return{cotizar:true};
     if(z.interior){
       if(r.bidon)return{cotizar:true};
