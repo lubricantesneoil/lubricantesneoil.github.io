@@ -187,6 +187,7 @@
     else if('need' in s){E('cloc').scrollIntoView({block:'center'});E('cloc').focus();}
     else if(s.loc){st.loc=E('cloc').value=s.loc;st.otra='';render();E('cloc').focus({preventScroll:true});}
     else if(s.otra){st.otra=s.otra;render();}
+    else if(s.karoma){var kk=t.closest('.kit'),ab=kk.querySelector('[data-addkit]');kk.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t);});ab.dataset.addkit=ab.dataset.addkit.split('|')[0]+'|'+s.karoma;}
     else if(s.aroma){
       var c=t.closest('.combo');c.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t);});
       c.querySelector('.cimgs img').src=D.shampoo.ops[s.aroma].img;
