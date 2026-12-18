@@ -61,10 +61,12 @@
   }
 
   function calc(){
-    var r={n:0,sub:0,bidon:false};
-    Object.keys(st.items).forEach(function(id){var x=op(id),q=st.items[id];r.n+=q;r.sub+=q*x.o.$;if(x.o.b)r.bidon=true;});
+    // n: productos sueltos (cuentan para el descuento). k: kits (precio fijo, sin descuento extra)
+    var r={n:0,k:0,sub:0,suelto:0,bidon:false};
+    Object.keys(st.items).forEach(function(id){var x=op(id),q=st.items[id];r.sub+=q*x.o.$;if(x.o.k)r.k+=q;else{r.n+=q;r.suelto+=q*x.o.$;}if(x.o.b)r.bidon=true;});
+    r.q=r.n+r.k;r.ne=r.n+r.k*3; // para el envío, un kit vale como 3 productos
     var t=DESC.filter(function(t){return r.n>=t.min;})[0];
-    r.pct=t?t.pct:0;r.desc=r.sub*r.pct/100;r.prod=r.sub-r.desc;
+    r.pct=t?t.pct:0;r.desc=r.suelto*r.pct/100;r.prod=r.sub-r.desc;
     r.ret=st.ent==='retiro';r.loc=st.loc.trim();r.lug=lugar(r.loc);
     r.zid=r.lug?r.lug.z:escrito(r.loc)?st.otra:'';r.z=ZONAS[r.zid];
     r.env=r.ret?{costo:0}:envio(r.z,r,st.modo);r.listo=r.ret||escrito(r.loc);
@@ -75,12 +77,12 @@
   function envio(z,r,modo){
     if(!z)return null;
     if(z.costo===0)return{costo:0};
-    if(z.cotizar||r.n>MAYORISTA)return{cotizar:true};
+    if(z.cotizar||r.ne>MAYORISTA)return{cotizar:true};
     if(z.interior){
-      if(r.bidon)return{cotizar:true};
-      var c=CAJAS.filter(function(c){return r.n<=c.max;})[0];return{costo:c[modo],max:c.max};
+      if(r.bidon||r.k)return{cotizar:true};
+      var c=CAJAS.filter(function(c){return r.ne<=c.max;})[0];return{costo:c[modo],max:c.max};
     }
-    return{costo:r.n>=z.gratis?0:z.costo};
+    return{costo:r.ne>=z.gratis?0:z.costo};
   }
   function envTxt(e){return e.cotizar?'A cotizar':e.costo?$(e.costo):'Gratis';}
 
@@ -104,10 +106,11 @@
 
   function promo(r){
     var t,n=r.n;
+    if(!n)return '<div class="prog"><p>Los kits ya tienen <b>precio especial</b>. Sumando 3 productos sueltos tenés además 10 % en esos productos.</p></div>';
     if(n>=MAYORISTA)t='Llevás '+n+' productos. <b>Consultanos por precio mayorista</b> cuando nos mandes el pedido.';
     else if(n>=6)t='<b>¡Tenés 15 % de descuento!</b>';
     else if(n>=3)t='<b>Tenés 10 % de descuento.</b> Sumá '+(6-n)+' más y pasa a 15 %.';
-    else t='Sumá <b>'+(3-n)+' más</b> y tenés <b>10 % de descuento</b>.';
+    else t='Sumá <b>'+(3-n)+(r.k?' productos sueltos':'')+' más</b> y tenés <b>10 % de descuento</b>'+(r.k?' en esos productos':'')+'.';
     return '<div class="prog"><p>'+t+'</p><div class="pb"><i style="width:'+Math.min(100,n/6*100)+'%"></i><em class="'+(n>=3?'ok':'')+'" style="left:50%"></em><em class="'+(n>=6?'ok':'')+'" style="left:100%"></em></div><div class="pl"><span></span><span>3 productos<br><b>10 %</b></span><span>6 productos<br><b>15 %</b></span></div></div>';
   }
   function radios(name,ops,val){return '<div class="modo">'+ops.map(function(m){return '<label class="'+(val===m[0]?'on':'')+'"><input type="radio" name="'+name+'" value="'+m[0]+'"'+(val===m[0]?' checked':'')+'><span>'+m[1]+(m[2]?'<b>'+m[2]+'</b>':'')+'</span></label>';}).join('')+'</div>';}
@@ -121,8 +124,8 @@
       if(!e)return o;
     }
     if(!e.cotizar){
-      if(r.z.gratis>r.n)h='Sumá '+pl(r.z.gratis-r.n)+' más y el envío estimado es gratis.';
-      else if(e.max>r.n)h='Por el mismo envío podés sumar '+(e.max-r.n===1?'1 producto más.':'hasta '+(e.max-r.n)+' productos más.');
+      if(r.z.gratis>r.ne)h='Sumá '+pl(r.z.gratis-r.ne)+' más y el envío estimado es gratis.';
+      else if(e.max>r.ne)h='Por el mismo envío podés sumar '+(e.max-r.ne===1?'1 producto más.':'hasta '+(e.max-r.ne)+' productos más.');
     }
     return o+(r.z.interior&&!e.cotizar?radios('modo',[['dom','A tu domicilio',$(envio(r.z,r,'dom').costo)],['suc','Retirás en el correo',$(envio(r.z,r,'suc').costo)]],st.modo):'')+
       '<div class="est"><div><span>Envío estimado a '+esc(r.lug?r.lug.n:r.loc)+'</span><b'+(e.costo===0?' class="free"':'')+'>'+envTxt(e)+'</b></div>'+(h?'<p class="zh">'+h+'</p>':'')+'<p>'+(e.cotizar?'Pasanos tu dirección por WhatsApp y te decimos el costo.':'El costo final te lo confirmamos por WhatsApp con tu dirección.')+'</p></div>';
@@ -130,8 +133,8 @@
   function mensaje(r){
     var L=['Hola Neoil, quiero hacer este pedido:',''];
     Object.keys(st.items).forEach(function(id){var x=op(id),q=st.items[id];L.push('• '+q+' x '+nombre(x)+(x.o.p!==x.o.t?' ('+x.o.p+')':'')+': '+$(q*x.o.$));});
-    L.push('','Subtotal ('+pl(r.n)+'): '+$(r.sub));
-    if(r.pct)L.push('Descuento '+r.pct+' %: -'+$(r.desc),'Productos con descuento: '+$(r.prod));
+    L.push('',(r.k?'Subtotal: ':'Subtotal ('+pl(r.n)+'): ')+$(r.sub));
+    if(r.pct)L.push('Descuento '+r.pct+' %'+(r.k?' en productos sueltos':'')+': -'+$(r.desc),(r.k?'Con descuento: ':'Productos con descuento: ')+$(r.prod));
     if(r.ret)L.push('','Lo retiro en '+st.ret);
     else{
       L.push('','Soy de: '+(r.lug?r.lug.n:r.loc));
@@ -149,19 +152,19 @@
     var r=calc(),act=d.activeElement,sel=null;
     if(act&&back.contains(act)){if(act.name)sel='input[name="'+act.name+'"][value="'+act.value+'"]';else if(act.dataset.inc)sel='[data-inc="'+act.dataset.inc+'"]';else if(act.dataset.otra)sel='[data-otra="'+act.dataset.otra+'"]';else if(act.dataset.dec)sel='[data-dec="'+act.dataset.dec+'"]';}
     d.querySelectorAll('.buy[data-slug]').forEach(paintBuy);
-    d.querySelectorAll('.cartbtn .cnt').forEach(function(c){c.textContent=r.n;c.hidden=!r.n;});
-    d.querySelectorAll('.cartbtn .lbl').forEach(function(c){c.textContent='Mi pedido'+(r.n?' · '+$(r.prod):'');});
-    bar.hidden=!r.n;d.body.classList.toggle('hascart',!!r.n);
-    bar.innerHTML='<span class="q">'+r.n+'</span><span class="bt">Ver mi pedido'+(r.pct?'<small>'+r.pct+' % de descuento aplicado</small>':'<small>Sumá '+(3-r.n)+' más y tenés 10 % menos</small>')+'</span><b>'+$(r.prod)+'</b>';
-    E('cform').hidden=!r.n;E('cfoot').hidden=!r.n;
-    if(!r.n){E('cprom').innerHTML='';E('citems').innerHTML='<div class="empty"><p>Todavía no agregaste productos.</p><a class="action gold" href="cosmetica-automotor#productos" data-cart-close>Ver productos</a></div>';if(!soloVer)save();return;}
+    d.querySelectorAll('.cartbtn .cnt').forEach(function(c){c.textContent=r.q;c.hidden=!r.q;});
+    d.querySelectorAll('.cartbtn .lbl').forEach(function(c){c.textContent='Mi pedido'+(r.q?' · '+$(r.prod):'');});
+    bar.hidden=!r.q;d.body.classList.toggle('hascart',!!r.q);
+    bar.innerHTML='<span class="q">'+r.q+'</span><span class="bt">Ver mi pedido'+(r.pct?'<small>'+r.pct+' % de descuento aplicado</small>':r.n?'<small>Sumá '+(3-r.n)+' más y tenés 10 % menos</small>':'<small>Tocá para enviarlo por WhatsApp</small>')+'</span><b>'+$(r.prod)+'</b>';
+    E('cform').hidden=!r.q;E('cfoot').hidden=!r.q;
+    if(!r.q){E('cprom').innerHTML='';E('citems').innerHTML='<div class="empty"><p>Todavía no agregaste productos.</p><a class="action gold" href="cosmetica-automotor#productos" data-cart-close>Ver productos</a></div>';if(!soloVer)save();return;}
     E('cprom').innerHTML=promo(r);
     E('citems').innerHTML='<ul class="its">'+Object.keys(st.items).map(function(id){var x=op(id),q=st.items[id];return '<li><img src="'+(x.o.img||x.p.img)+'" alt=""><div><b>'+esc(x.p.n)+'</b><small>'+esc(x.o.t&&x.o.t!==x.o.p?x.o.t+' · '+x.o.p:x.o.p)+'</small>'+stepper(id,q)+'</div><span class="lp">'+$(q*x.o.$)+'<button type="button" data-del="'+id+'" aria-label="Quitar '+esc(nombre(x))+'">Quitar</button></span></li>';}).join('')+'</ul>';
     E('cent').innerHTML=radios('ent',[['envio','Me lo envían'],['retiro','Lo retiro yo','Gratis']],st.ent);
     E('cdir').hidden=r.ret;
     E('csug').innerHTML=r.lug?'':sugeridos(st.loc).map(function(l){return '<button type="button" data-loc="'+esc(l.n)+'">'+esc(l.n)+'</button>';}).join('');
     E('czon').innerHTML=zona(r);
-    E('csum').innerHTML='<dl><div><dt>Subtotal ('+pl(r.n)+')</dt><dd>'+$(r.sub)+'</dd></div>'+(r.pct?'<div class="ds"><dt>Descuento '+r.pct+' %</dt><dd>−'+$(r.desc)+'</dd></div>':'')+'<div><dt>'+(r.ret?'Retiro en '+st.ret:'Envío estimado')+'</dt><dd>'+(r.env?envTxt(r.env):r.listo?'A cotizar':'Decinos de dónde sos')+'</dd></div></dl>';
+    E('csum').innerHTML='<dl><div><dt>'+(r.k?'Subtotal':'Subtotal ('+pl(r.n)+')')+'</dt><dd>'+$(r.sub)+'</dd></div>'+(r.pct?'<div class="ds"><dt>Descuento '+r.pct+' %'+(r.k?' en sueltos':'')+'</dt><dd>−'+$(r.desc)+'</dd></div>':'')+'<div><dt>'+(r.ret?'Retiro en '+st.ret:'Envío estimado')+'</dt><dd>'+(r.env?envTxt(r.env):r.listo?'A cotizar':'Decinos de dónde sos')+'</dd></div></dl>';
     E('cfoot').innerHTML='<div class="tot"><span>Total estimado</span><b>'+$(r.total)+(!r.env||r.env.cotizar?' <small>+ envío</small>':'')+'</b></div>'+
       (r.listo?'<a class="send" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(mensaje(r))+'">Enviar pedido por WhatsApp</a>':'<button type="button" class="send off" data-need>Decinos de dónde sos</button>')+
       '<p>No pagás nada acá. Te respondemos por WhatsApp para confirmar el envío y la forma de pago.</p>';
@@ -188,6 +191,7 @@
       var c=t.closest('.combo');c.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t);});
       c.querySelector('.cimgs img').src=D.shampoo.ops[s.aroma].img;
     }
+    else if(s.addkit){st.items[s.addkit]=Math.min((st.items[s.addkit]||0)+1,99);render();open();}
     else if('addcombo' in s){
       var cb=t.closest('.combo'),ar=cb.querySelector('.opt.on').dataset.aroma;
       cb.dataset.combo.split('|').forEach(function(x){var a=x.split(':'),id=a[0]+'|'+(a[0]==='shampoo'?ar:a[1]);st.items[id]=Math.min((st.items[id]||0)+1,999);});

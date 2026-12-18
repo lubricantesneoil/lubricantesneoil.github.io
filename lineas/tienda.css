@@ -67,7 +67,14 @@
 .cprice b{font-size:2rem;letter-spacing:-.05em;color:#241c14}
 .cprice em{font-style:normal;font-weight:750;font-size:.92rem;color:#2c6b16;margin-bottom:5px}
 .combo .add{width:100%;min-height:50px}
-@media(max-width:980px){.combos{grid-template-columns:1fr}}
+.kit{border-color:var(--c)}
+.kimg{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#0b0906}
+.kit ul{margin-bottom:12px}.kit li::marker{color:var(--c)}
+.kit .cprice{margin-top:auto;padding-top:12px}
+.kit .cprice em{color:#5d5646}
+.regalo{background:#faf1dc;border-radius:10px;padding:9px 12px;font-weight:700;color:#241c14!important;font-size:.95rem}
+#kits{scroll-margin-top:90px}
+@media(max-width:980px){.combos{grid-template-columns:1fr}.kit{max-width:520px;margin-inline:auto;width:100%}}
 /* mayoristas */
 .mayor{display:grid;grid-template-columns:1.4fr auto;gap:20px 40px;align-items:center;background:#17120a;color:#fff;border-radius:20px;padding:clamp(24px,4vw,44px);margin-top:clamp(36px,5vw,60px)}
 .mayor h2{font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.05em;line-height:1.04;margin:0 0 12px;color:#f3d26a}
