@@ -2,3 +2,4 @@ Foto del auto (lineas/auto.jpg): Unsplash, https://unsplash.com/photos/a-black-c
 Tipografia de subtitulos: Montserrat Bold (SIL Open Font License).
 Tipografias de la capa visual: Anton y Figtree (SIL Open Font License).
 Videos de fondo (lineas/visual): Pexels, clips 6872062 y 6873500 (Licencia Pexels).
+Modelo 3D del auto en el reel de los circulos (lineas/visual/reels/circulos): Davidson (Sketchfab), CC BY 4.0, modificado.
