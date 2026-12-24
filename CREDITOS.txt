@@ -1,2 +1,4 @@
 Foto del auto (lineas/auto.jpg): Unsplash, https://unsplash.com/photos/a-black-car-on-a-road-t4Pl-u9ezLQ (Licencia Unsplash).
 Tipografia de subtitulos: Montserrat Bold (SIL Open Font License).
+Tipografias de la capa visual: Anton y Figtree (SIL Open Font License).
+Videos de fondo (lineas/visual): Pexels, clips 6872062 y 6873500 (Licencia Pexels).
