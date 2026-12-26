@@ -28,3 +28,8 @@
 .combo h4 a{color:inherit;text-decoration:none}
 .verkit{display:block;text-align:center;margin-top:12px;font-size:.95rem;font-weight:650;color:#6b4f10;text-underline-offset:3px}
 @media(max-width:780px){.khero{grid-template-columns:1fr}.khero .puse{aspect-ratio:auto}.khero .puse img{max-height:none;width:100%}}
+.vid{margin:26px auto;max-width:340px;text-align:center}
+.vid a{position:relative;display:block}
+.vid a svg{position:absolute;inset:0;margin:auto;width:76px}
+.vid iframe{width:100%;aspect-ratio:9/16;border:0;border-radius:16px;display:block}
+.vid figcaption{margin-top:10px;font-size:.93rem;color:#3d4450}
